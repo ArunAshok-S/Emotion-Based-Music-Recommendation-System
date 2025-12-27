@@ -1,0 +1,20 @@
+# Dataset and data files
+Dataset/
+*.csv
+
+# Static assets (CSS, JS, images)
+static/
+
+# Trained model files
+*.h5
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Virtual environment
+venv/
+env/

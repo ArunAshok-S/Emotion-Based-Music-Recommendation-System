@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Emotion Detection & Music Recommendation</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f2f5;
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 40px;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .left, .right {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .left {
+      flex: 1 1 400px;
+      text-align: center;
+    }
+
+    .right {
+      flex: 1 1 500px;
+    }
+
+    h1 {
+      text-align: center;
+      width: 100%;
+      color: #333;
+    }
+
+    video, img {
+      border-radius: 10px;
+      max-width: 320px;
+      margin: 10px;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover { background: #0056b3; }
+
+    h2, h3 {
+      color: #333;
+      margin-top: 15px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #007bff;
+      color: white;
+    }
+
+    td a {
+      color: #007bff;
+      text-decoration: none;
+    }
+
+    td a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎭 Real-Time Emotion Detection & Music Recommendation</h1>
+  <div class="container">
+    
+    <!-- LEFT SIDE -->
+    <div class="left">
+      <p>Click the button to capture your live image and get emotion-based music!</p>
+      <video id="video" width="320" height="240" autoplay></video><br>
+      <button id="capture">📸 Capture & Predict</button>
+
+      {% if img_path %}
+        <div>
+          {% if no_face %}
+            <h2>🚫 No face detected! Please try again.</h2>
+          {% else %}
+            <h2>
+              🧠 Predicted Emotion: 
+              {% if emotion == 'joy' %}
+                Happy
+              {% elif emotion == 'sadness' %}
+                Sad
+              {% elif emotion == 'anger' %}
+                Angry
+              {% else %}
+                {{ emotion|capitalize }}
+              {% endif %}
+            </h2>
+          {% endif %}
+        </div>
+
+        <div>
+          <img src="{{ img_path }}" alt="Captured Image">
+          {% if face_path %}
+            <img src="{{ face_path }}" alt="Detected Face">
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="right">
+      {% if not no_face and img_path %}
+        <h3>🎶 Recommended Songs</h3>
+        <table>
+          <tr><th>Song</th><th>Artist</th><th>Link</th></tr>
+          {% for _, song in songs.iterrows() %}
+          <tr>
+            <td>{{ song.song }}</td>
+            <td>{{ song.artist }}</td>
+            <td><a href="{{ song.link }}" target="_blank">Listen</a></td>
+          </tr>
+          {% endfor %}
+        </table>
+      {% endif %}
+    </div>
+  </div>
+
+  <form id="imageForm" method="POST">
+    <input type="hidden" name="image_data" id="image_data">
+  </form>
+
+  <script>
+    const video = document.getElementById("video");
+    const captureButton = document.getElementById("capture");
+    const imageForm = document.getElementById("imageForm");
+    const imageInput = document.getElementById("image_data");
+
+    // Start webcam
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => { video.srcObject = stream; })
+      .catch(err => alert("Webcam access denied: " + err.message));
+
+    // Capture photo and submit
+    captureButton.addEventListener("click", () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 320;
+      canvas.height = 240;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const imageData = canvas.toDataURL("image/png");
+      imageInput.value = imageData;
+      imageForm.submit();
+    });
+  </script>
+
+</body>
+</html>
